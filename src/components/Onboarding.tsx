@@ -14,7 +14,7 @@ import {
   Smartphone,
   Wallet,
   WalletCards,
-} from 'lucide-react';
+} from './icons';
 import type { OnboardingValues } from '../types';
 
 const goals = [
@@ -111,7 +111,7 @@ export function Onboarding({ initialValues, initialStep = 0, onComplete, onSignI
               </div>
               <div className="welcome-copy">
                 <p className="eyebrow">A little more clarity, every day</p>
-                <h1>Make your spending<br />make sense.</h1>
+                <h1>Make your<br />Spending<br />Make Sense</h1>
                 <p className="onboarding-muted">Track cash, UPI and everything in between in one simple timeline</p>
               </div>
               <div className="welcome-actions">
