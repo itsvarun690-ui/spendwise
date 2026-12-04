@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
 import {
-  ArrowLeft, ArrowRight, CalendarDays, ChevronDown, ClipboardList, Coffee,
-  ChevronLeft, ChevronRight, CircleHelp, Download, FileText, Filter, Home,
-  LogOut, Plus, Search, Settings, ShoppingBag, SlidersHorizontal, Sparkles, Tag,
-  TrendingUp, Upload, Wallet, Radar, Trophy,
-} from 'lucide-react';
+  ArrowLeft, ArrowRight, CalendarDays, Car, ChartSquare, ChevronDown,
+  ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Coffee, Download,
+  FileText, Filter, Game, Heart, Home, LogOut, Plus, Receipt, Search,
+  Settings, ShoppingBag, SlidersHorizontal, Sparkles, Tag,
+  Upload, Wallet, WalletMoney,
+} from './icons';
 import type { Category, Expense, ExpenseDraft, MonthlyBudget, Profile } from '../types';
-import { isNativeAndroid, NativeTransactions, type DetectionSettings, type LocalCandidate } from '../lib/nativeTransactions';
-import { DetectedReview } from './DetectedReview';
 import { calculateMonthTotals, categoryTotals, previousMonthDelta, weeklyTotals } from '../lib/analytics';
 import { formatCurrency, formatDateShort, monthLabel } from '../lib/format';
 import { BudgetModal } from './BudgetModal';
@@ -33,29 +32,22 @@ interface MainAppProps {
   onRestoreBackup: (file: File) => Promise<void>;
   onSignOut: () => void;
   onRetry: () => void;
-  detectedCandidates: LocalCandidate[];
-  onSkipDetected: (id: string) => Promise<void>;
-  onProceedDetected: (candidate: LocalCandidate, draft: ExpenseDraft, userValidated: boolean) => Promise<void>;
-  onConfigureDetection: (paused: boolean, packages: string[], smsEnabled: boolean) => Promise<DetectionSettings>;
-  onOpenNotificationAccess: () => Promise<void>;
-  focusedCandidateId: string | null;
-  onClearFocusedCandidate: () => void;
 }
 
 const navItems = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'activity', label: 'Activity', icon: ClipboardList },
-  { id: 'insights', label: 'Insights', icon: Trophy },
-  { id: 'budget', label: 'Budget', icon: Radar },
+  { id: 'insights', label: 'Insights', icon: ChartSquare },
+  { id: 'budget', label: 'Budget', icon: WalletMoney },
 ] as const;
 
 const iconByCategory: Record<string, typeof Tag> = {
   food: Coffee,
-  transport: ArrowRight,
+  transport: Car,
   shopping: ShoppingBag,
-  bills: FileText,
-  health: Sparkles,
-  entertainment: TrendingUp,
+  bills: Receipt,
+  health: Heart,
+  entertainment: Game,
   home: Home,
   other: Tag,
 };
@@ -117,7 +109,7 @@ function EmptyTransactions({ onAdd, previewMode }: { onAdd: () => void; previewM
 }
 
 export function MainApp(props: MainAppProps) {
-  const { profile, categories, selectedMonth, setSelectedMonth, expenses, previousExpenses, history, budget, loading, error, previewMode, onSaveExpense, onDeleteExpense, onSaveBudget, onDownloadBackup, onRestoreBackup, onSignOut, onRetry, detectedCandidates, onSkipDetected, onProceedDetected, onConfigureDetection, onOpenNotificationAccess, focusedCandidateId, onClearFocusedCandidate } = props;
+  const { profile, categories, selectedMonth, setSelectedMonth, expenses, previousExpenses, history, budget, loading, error, previewMode, onSaveExpense, onDeleteExpense, onSaveBudget, onDownloadBackup, onRestoreBackup, onSignOut, onRetry } = props;
   const [tab, setTab] = useState<'home' | 'activity' | 'budget' | 'insights'>('home');
   const [expenseToEdit, setExpenseToEdit] = useState<Expense | null | undefined>(undefined);
   const [showBudget, setShowBudget] = useState(false);
@@ -128,26 +120,6 @@ export function MainApp(props: MainAppProps) {
   const [backupMessage, setBackupMessage] = useState('');
   const backupInputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
-  const [detectionPaused, setDetectionPaused] = useState(true);
-  const [selectedPackages, setSelectedPackages] = useState<string[]>([]);
-  const [smsEnabled, setSmsEnabled] = useState(false);
-  const [detectionBusy, setDetectionBusy] = useState(false);
-  useEffect(() => {
-    if (!isNativeAndroid()) return;
-    let live = true;
-    void NativeTransactions.getCandidates().then(settings => {
-      if (!live) return;
-      setDetectionPaused(settings.paused);
-      setSelectedPackages(settings.selectedSources);
-      setSmsEnabled(settings.smsEnabled);
-    }).catch(() => undefined);
-    return () => { live = false; };
-  }, []);
-  useEffect(() => {
-    if (!focusedCandidateId) return;
-    const frame = window.requestAnimationFrame(() => document.getElementById(`detected-${focusedCandidateId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-    return () => window.cancelAnimationFrame(frame);
-  }, [focusedCandidateId, detectedCandidates]);
   const [periodFilter, setPeriodFilter] = useState<'month' | 'all'>('month');
   const totals = useMemo(() => calculateMonthTotals(expenses, Number(budget?.amount ?? 0), selectedMonth), [expenses, budget, selectedMonth]);
   const previousTotal = useMemo(() => periodData(previousExpenses, new Date(selectedMonth.getFullYear(), selectedMonth.getMonth() - 1, 1)).total, [previousExpenses, selectedMonth]);
@@ -227,16 +199,10 @@ export function MainApp(props: MainAppProps) {
           </div>
           {accountMenu && <div className="account-menu top-account-menu"><div className="account-person"><span className="profile-avatar">{initials(displayName)}</span><div><strong>{displayName}</strong><small>{previewMode ? 'Read-only preview' : 'Personal account'}</small></div></div><p>{previewMode ? 'Connect Supabase to securely save your expenses and budgets.' : 'Your records are protected by your private account.'}</p>
             {!previewMode && <div className="account-backup-actions"><button className="account-backup-button" type="button" onClick={() => { void handleDownloadBackup(); }} disabled={backupBusy}><Download size={14} />{backupBusy ? 'Working…' : 'Download backup'}</button><button className="account-backup-button" type="button" onClick={() => backupInputRef.current?.click()} disabled={backupBusy}><Upload size={14} />Restore from file</button>{backupError && <p className="account-backup-error" role="alert">{backupError}</p>}{backupMessage && <p className="account-backup-message" role="status">{backupMessage}</p>}</div>}
-              {!previewMode && /android/i.test(navigator.userAgent) && <div className="account-backup-actions"><p><strong>Payment detection</strong></p><p>Spendwise reads notifications only from the apps you select. Notification access is an Android-level permission that can expose notifications from other apps; Spendwise filters by your selected sources before parsing. The source text is parsed on-device and discarded. Detection is paused until you enable it.</p><label><input type="checkbox" checked={!detectionPaused} disabled={detectionBusy} onChange={async e => { const paused = !e.target.checked; setDetectionBusy(true); try { const state = await onConfigureDetection(paused, selectedPackages, smsEnabled); setDetectionPaused(state.paused); setSmsEnabled(state.smsEnabled); } finally { setDetectionBusy(false); } }} /> Enable selected sources</label>
-              {[['com.sbi.lotusintouch', 'SBI YONO'], ['com.google.android.apps.nbu.paisa.user', 'Google Pay'], ['money.super.payments', 'Super.money'], ['com.google.android.apps.messaging', 'Android Messages']].map(([packageName, label]) => <label key={packageName}><input type="checkbox" checked={selectedPackages.includes(packageName)} disabled={detectionBusy} onChange={async e => { const next = e.target.checked ? [...new Set([...selectedPackages, packageName])] : selectedPackages.filter(x => x !== packageName); setSelectedPackages(next); setDetectionBusy(true); try { const state = await onConfigureDetection(detectionPaused, next, smsEnabled); setDetectionPaused(state.paused); setSmsEnabled(state.smsEnabled); } finally { setDetectionBusy(false); } }} /> {label} notifications</label>)}
-              <button className="account-backup-button" type="button" onClick={() => { void onOpenNotificationAccess(); }}>Open Android notification access settings</button>
-              <p><strong>Optional SBI SMS alerts</strong></p><p>When enabled, Spendwise requests permission to inspect only newly received SMS broadcasts. It does not read the inbox or upload message text. Sender and SBI transaction content are filtered on-device. Google Play may require a policy declaration and approval for SMS permissions; installing privately does not guarantee permission behavior across Android versions.</p><label><input type="checkbox" checked={smsEnabled} disabled={detectionBusy} onChange={async e => { const enabled = e.target.checked; setDetectionBusy(true); try { const state = await onConfigureDetection(detectionPaused, selectedPackages, enabled); setSmsEnabled(state.smsEnabled); setDetectionPaused(state.paused); } catch { setSmsEnabled(false); } finally { setDetectionBusy(false); } }} /> Enable SBI SMS detection (optional)</label>
-              <small>Pause detection to stop processing. You can revoke Notification access or SMS permission in Android Settings.</small></div>}
             <button type="button" onClick={onSignOut}><LogOut size={15} /> {previewMode ? 'Back to welcome' : 'Sign out'}</button></div>}
         </header>
 
         <main className="app-main-content">
-          {!previewMode && detectedCandidates.length > 0 && <div className="detected-review-list">{(focusedCandidateId ? detectedCandidates.filter(candidate => candidate.id === focusedCandidateId) : detectedCandidates).map((candidate) => <div key={candidate.id} id={`detected-${candidate.id}`}><DetectedReview candidate={candidate} categories={categories} busy={detectionBusy} onSkip={async () => { setDetectionBusy(true); try { await onSkipDetected(candidate.id); onClearFocusedCandidate(); } finally { setDetectionBusy(false); } }} onProceed={async (draft, userValidated) => { setDetectionBusy(true); try { await onProceedDetected(candidate, draft, userValidated); onClearFocusedCandidate(); } finally { setDetectionBusy(false); } }} /></div>)}</div>}
           {previewMode && <div className="preview-banner"><span className="preview-banner-dot" /><span><strong>Preview mode</strong> · No sample expenses. Connect Supabase to save your data.</span><button type="button" onClick={() => setAccountMenu(true)}>Setup</button></div>}
           {error && <div className="workspace-alert" role="alert"><span>{error}</span><button type="button" onClick={onRetry}>Retry</button></div>}
           {loading && <div className="workspace-loading"><span className="boot-spinner" /> Syncing your month…</div>}
