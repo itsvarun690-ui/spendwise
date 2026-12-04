@@ -59,6 +59,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 /* Onboarding and sign-in */
 .onboarding-stage { min-height: 100vh; display: flex; justify-content: center; background: radial-gradient(ellipse at 50% 44%, rgba(30, 42, 42, .24), transparent 52%), #07090a; }
 .onboarding-phone { width: 100%; max-width: 460px; min-height: 100vh; display: flex; flex-direction: column; position: relative; padding: max(13px, env(safe-area-inset-top)) 25px max(15px, env(safe-area-inset-bottom)); overflow: hidden; background: #0b0d0f; border-inline: 1px solid rgba(255, 255, 255, .035); }
+.onboarding-phone .button-primary { height: 52px; min-height: 52px; }
 .onboarding-phone.is-welcome-screen { padding-bottom: max(50px, env(safe-area-inset-bottom)); }
 .onboarding-topbar { height: 36px; flex: 0 0 auto; display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; gap: 13px; }
 .onboarding-back { width: 30px; height: 30px; border: 1px solid #242a2c; border-radius: 50%; }
@@ -571,7 +572,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 
 @media (max-width: 759px) {
   .app-content-column:has(.home-design) .app-topbar { height: 38px; min-height: 38px; justify-content: flex-end; border: 0; padding-inline: 18px; background: #111213; }
-  .app-content-column:has(.home-design) .mobile-brand, .app-content-column:has(.home-design) .topbar-context, .app-content-column:has(.home-design) .topbar-help { display: none; }
+  .app-content-column:has(.home-design) .mobile-brand { display: flex; }
+  .app-content-column:has(.home-design) .topbar-context, .app-content-column:has(.home-design) .topbar-help { display: none; }
   .app-content-column:has(.home-design) .topbar-actions { margin-left: auto; }
 }
 
