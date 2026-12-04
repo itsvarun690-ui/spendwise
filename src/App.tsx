@@ -7,7 +7,7 @@ import { downloadUserBackup, restoreUserBackup } from './lib/backup';
 import { getMonthStart, getNextMonthStart } from './lib/format';
 import { nativeSupabaseConfig, supabase, supabaseConfigured } from './lib/supabase';
 import type { Category, Expense, ExpenseDraft, MonthlyBudget, OnboardingValues, Profile } from './types';
-import { isNativeAndroid, NativeTransactions, type DetectionSettings, type LocalCandidate } from './lib/nativeTransactions';
+import { isNativeAndroid, NativeTransactions } from './lib/nativeTransactions';
 
 const suggestedCategories: Omit<Category, 'id' | 'user_id'>[] = [
   { name: 'Food & drink', color: '#c9f36d', icon: 'food' },
