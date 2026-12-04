@@ -88,7 +88,7 @@ export function Onboarding({ initialValues, initialStep = 0, onComplete, onSignI
 
   return (
     <div className="onboarding-stage">
-      <div className="onboarding-phone">
+      <div className={`onboarding-phone ${step === 0 ? 'is-welcome-screen' : ''}`}>
         <header className="onboarding-topbar">
           {step > 0 ? (
             <button className="icon-button onboarding-back" type="button" onClick={back} aria-label="Go back">
@@ -112,7 +112,7 @@ export function Onboarding({ initialValues, initialStep = 0, onComplete, onSignI
               <div className="welcome-copy">
                 <p className="eyebrow">A little more clarity, every day</p>
                 <h1>Make your spending<br />make sense.</h1>
-                <p className="onboarding-muted">A calmer way to see where your money goes and what you can do next.</p>
+                <p className="onboarding-muted">Track cash, UPI and everything in between in one simple timeline</p>
               </div>
               <div className="welcome-actions">
                 <button className="button button-primary" onClick={() => setStep(1)} type="button">Get started <ArrowRight size={16} /></button>
