@@ -233,30 +233,6 @@ export default function App() {
     if (session) await loadWorkspace(session, selectedMonth);
   }, [session, selectedMonth, loadWorkspace]);
 
-  useEffect(() => {
-    if (!session || stage !== 'app' || !isNativeAndroid()) return;
-    let live = true;
-    const refreshQueue = async () => { try {
-      const result = await NativeTransactions.getCandidates();
-      if (!live) return;
-      setDetected(result.candidates.filter(item =>
-        (item.state === 'pending' || item.state === 'proceed_queued')
-        && (!item.confirmedUserId || item.confirmedUserId === session.user.id),
-      ));
-      for (const item of result.candidates) {
-        if (item.state !== 'proceed_queued' || item.confirmedUserId !== session.user.id || !item.confirmedDraft || !supabase
-          || item.status === 'reconciliation' || (item.status !== 'confirmed_debit' && !item.confirmedByUser)) continue;
-        const key = item.fingerprint;
-        const d = item.confirmedDraft;
-        const { error } = await supabase.rpc('save_detected_expense', { p_idempotency_key:key, p_category_id:d.category_id, p_amount:Number(d.amount), p_spent_on:d.spent_on, p_payment_method:d.payment_method, p_description:d.description });
-        if (!error && live) { await NativeTransactions.markSaved({id:item.id}); setDetected(items=>items.filter(x=>x.id!==item.id)); await refresh(); }
-      }
-    } catch { /* Keep encrypted confirmed requests queued until connectivity/session returns. */ } };
-    void refreshQueue();
-    const timer = window.setInterval(() => { void refreshQueue(); }, 15000);
-    return () => { live = false; window.clearInterval(timer); };
-  }, [session, stage]);
-
   const skipDetected = async (id: string) => { await NativeTransactions.skip({ id }); setDetected((items) => items.filter((item) => item.id !== id)); };
   const saveDetected = async (candidate: LocalCandidate, draft: ExpenseDraft, userValidated = false) => {
     if (!supabase || !session) throw new Error('Sign in before saving a detected payment.');
