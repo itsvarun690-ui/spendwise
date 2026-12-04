@@ -1,17 +1,17 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
-import { ArrowDownLeft, CalendarDays, Check, Coffee, CreditCard, Heart, House, ShoppingBag, Tag, Trash2, Utensils, X } from 'lucide-react';
+import { CalendarDays, Car, Check, Coffee, CreditCard, Game, Heart, House, Receipt, ShoppingBag, Tag, Trash2, X } from './icons';
 import type { Category, Expense, ExpenseDraft } from '../types';
 import { formatCurrency, toLocalDateInput } from '../lib/format';
 
 const methodOptions = ['UPI', 'Cash', 'Debit card', 'Credit card', 'Bank transfer', 'Wallet'];
 
 const categoryIcons: Record<string, typeof Tag> = {
-  food: Utensils,
-  transport: ArrowDownLeft,
+  food: Coffee,
+  transport: Car,
   shopping: ShoppingBag,
-  bills: House,
+  bills: Receipt,
   health: Heart,
-  entertainment: Coffee,
+  entertainment: Game,
   home: House,
   other: Tag,
 };
