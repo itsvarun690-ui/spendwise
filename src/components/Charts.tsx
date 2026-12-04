@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus } from './icons';
 import type { Category, Expense } from '../types';
 import { categoryTotals, dailyTotals } from '../lib/analytics';
 import { formatCurrency, formatCompactCurrency } from '../lib/format';
