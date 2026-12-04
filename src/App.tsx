@@ -109,8 +109,6 @@ export default function App() {
   const [selectedMonth, setSelectedMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [workspaceLoading, setWorkspaceLoading] = useState(false);
   const [workspaceError, setWorkspaceError] = useState('');
-  const [detected, setDetected] = useState<LocalCandidate[]>([]);
-  const [focusedCandidateId, setFocusedCandidateId] = useState<string | null>(null);
   const workspaceRequestRef = useRef(0);
   const sessionUserIdRef = useRef<string | null>(null);
   const previewMode = !session || !supabaseConfigured;
