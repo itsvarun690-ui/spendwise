@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react';
-import { CalendarDays, Car, Check, Coffee, CreditCard, Game, Heart, House, Receipt, ShoppingBag, Tag, Trash2, X } from './icons';
+import { ArrowRight, CalendarDays, Check, ChevronDown, Coffee, CreditCard, Game, Heart, House, Receipt, ShoppingBag, Tag, Trash2, X } from './icons';
 import type { Category, Expense, ExpenseDraft } from '../types';
 import { formatCurrency, toLocalDateInput } from '../lib/format';
 
@@ -7,7 +7,7 @@ const methodOptions = ['UPI', 'Cash', 'Debit card', 'Credit card', 'Bank transfe
 
 const categoryIcons: Record<string, typeof Tag> = {
   food: Coffee,
-  transport: Car,
+  transport: ArrowRight,
   shopping: ShoppingBag,
   bills: Receipt,
   health: Heart,
@@ -96,9 +96,12 @@ export function ExpenseModal({ categories, expense, readOnly, onClose, onSave, o
           </div>
           {categories.length === 0 && <p className="small-note">Expense categories will appear once Supabase is connected and set up.</p>}
           <label className="field-label" htmlFor="expense-method">Payment method</label>
-          <select id="expense-method" className="text-input select-input" value={draft.payment_method} onChange={(event) => setDraft((old) => ({ ...old, payment_method: event.target.value }))}>
-            {[...new Set([...methodOptions, ...(draft.payment_method && !methodOptions.includes(draft.payment_method) ? [draft.payment_method] : [])])].map((method) => <option key={method} value={method}>{method}</option>)}
-          </select>
+          <div className="select-field">
+            <select id="expense-method" className="text-input select-input" value={draft.payment_method} onChange={(event) => setDraft((old) => ({ ...old, payment_method: event.target.value }))}>
+              {[...new Set([...methodOptions, ...(draft.payment_method && !methodOptions.includes(draft.payment_method) ? [draft.payment_method] : [])])].map((method) => <option key={method} value={method}>{method}</option>)}
+            </select>
+            <ChevronDown className="select-chevron" size={14} aria-hidden="true" />
+          </div>
           <label className="field-label" htmlFor="expense-description">Description <span className="optional-label">Optional</span></label>
           <input id="expense-description" className="text-input" maxLength={180} value={draft.description} onChange={(event) => setDraft((old) => ({ ...old, description: event.target.value }))} placeholder="What was this for?" />
           {error && <p className="form-error" role="alert">{error}</p>}
