@@ -4,13 +4,14 @@ import type { User } from '@supabase/supabase-js';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 
 interface AuthGateProps {
-  onAuthenticated: (user: User) => Promise<void>;
+  onAuthenticated: (user: User, displayName?: string) => Promise<void>;
   onPreview: () => void;
   onBack: () => void;
 }
 
 export function AuthGate({ onAuthenticated, onPreview, onBack }: AuthGateProps) {
   const [mode, setMode] = useState<'signup' | 'signin'>('signup');
+  const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -40,17 +41,24 @@ export function AuthGate({ onAuthenticated, onPreview, onBack }: AuthGateProps) 
     if (!supabase) return;
     setError('');
     setMessage('');
+    if (mode === 'signup' && !displayName.trim()) {
+      setError('Enter your name to create your account.');
+      return;
+    }
     setLoading(true);
     try {
       if (mode === 'signup') {
         const { data, error: authError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { display_name: displayName.trim() },
+          },
         });
         if (authError) throw authError;
         if (data.session && data.user) {
-          await onAuthenticated(data.user);
+          await onAuthenticated(data.user, displayName.trim());
         } else {
           setMessage('Your account was created. Confirm your email using the link we sent; it should return you to this app. Then sign in to finish setting up.');
           setCanResendConfirmation(true);
@@ -60,7 +68,16 @@ export function AuthGate({ onAuthenticated, onPreview, onBack }: AuthGateProps) 
       } else {
         const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
-        if (data.user) await onAuthenticated(data.user);
+        if (data.user) {
+          const name = displayName.trim();
+          if (name) {
+            const { data: updated, error: updateError } = await supabase.auth.updateUser({ data: { display_name: name } });
+            if (updateError) throw updateError;
+            await onAuthenticated(updated.user ?? data.user, name);
+          } else {
+            await onAuthenticated(data.user);
+          }
+        }
       }
     } catch (cause) {
       setError(explainAuthError(cause));
@@ -112,6 +129,8 @@ export function AuthGate({ onAuthenticated, onPreview, onBack }: AuthGateProps) 
             </div>
           ) : (
             <form className="auth-form" onSubmit={submit}>
+              <label className="field-label" htmlFor="auth-name">Your name</label>
+              <input id="auth-name" className="text-input" type="text" autoComplete="name" maxLength={120} required={mode === 'signup'} value={displayName} onChange={(event) => setDisplayName(event.target.value)} placeholder="John Doe" />
               <label className="field-label" htmlFor="auth-email">Email address</label>
               <input id="auth-email" className="text-input" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" />
               <label className="field-label" htmlFor="auth-password">Password</label>
