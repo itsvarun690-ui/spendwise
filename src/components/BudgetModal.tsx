@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, X } from './icons';
 import { monthLabel } from '../lib/format';
 
 interface BudgetModalProps {
