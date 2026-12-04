@@ -188,32 +188,6 @@ export default function App() {
     }).catch(() => undefined);
   };
 
-  useEffect(() => {
-    if (!isNativeAndroid() || stage !== 'app') return;
-    let live = true;
-    const consumeLaunch = async () => {
-      try {
-        const result = await NativeTransactions.getLaunchCandidate();
-        if (live && result.candidateId) setFocusedCandidateId(result.candidateId);
-        if (supabase) {
-          const [nativeSession, webSession] = await Promise.all([
-            NativeTransactions.getAuthSession(),
-            supabase.auth.getSession(),
-          ]);
-          if (live && nativeSession?.accessToken && nativeSession.refreshToken
-            && nativeSession.accessToken !== webSession.data.session?.access_token) {
-            await supabase.auth.setSession({ access_token: nativeSession.accessToken, refresh_token: nativeSession.refreshToken });
-          }
-        }
-      } catch { /* Ordinary launches do not carry a candidate ID. */ }
-    };
-    void consumeLaunch();
-    // The sameTask activity can receive a notification tap while already foregrounded;
-    // periodically consume its single-use opaque ID rather than relying on a full restart.
-    const timer = window.setInterval(() => { void consumeLaunch(); }, 1200);
-    return () => { live = false; window.clearInterval(timer); };
-  }, [stage]);
-
   const loadWorkspace = useCallback(async (activeSession: Session, month: Date) => {
     if (!supabase) return;
     const requestId = workspaceRequestRef.current + 1;
