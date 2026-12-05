@@ -541,12 +541,12 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .home-rail > span { display: flex; align-items: center; gap: 4px; overflow: hidden; color: #c7c7c3; font-size: 9px; white-space: nowrap; }
 .home-rail > span i { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; }
 .home-rail > strong { color: #eee; font-family: "SF Pro Display", Inter, sans-serif; font-size: 14px; font-weight: 550; font-variant-numeric: tabular-nums; }
-.home-today-heading { display: flex; align-items: center; gap: 6px; margin: 1px 4px -10px; color: #ddd; font-size: 10px; }
+.home-today-heading { display: flex; align-items: center; gap: 6px; margin: 1px 4px -10px; padding-bottom: 6px; color: #ddd; font-size: 10px; }
 .home-today-heading strong { color: #efefec; font-size: 9px; letter-spacing: .08em; }
 .home-today-heading.activity-day-heading { flex-wrap: nowrap; margin: 1px 4px 4px; }
 .home-today-empty { border-radius: 13px; padding: 18px 14px; color: #a0a09d; background: #1b1c1e; text-align: center; font-size: 11px; }
 .home-yesterday-section { display: grid; gap: 7px; }
-.home-yesterday-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px; }
+.home-yesterday-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px; padding-bottom: 6px; }
 .home-yesterday-heading strong { color: #efefec; font-size: 9px; letter-spacing: .08em; }
 .home-yesterday-heading span { color: #8e8e8a; font-size: 9px; }
 .home-today-list { overflow: hidden; border: 1px solid #1b1c1e; border-radius: 14px; background: #1b1c1e; }
