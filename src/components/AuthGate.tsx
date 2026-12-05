@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, ArrowRight, LockKeyhole, ShieldCheck, Sparkles } from './icons';
+import { ArrowLeft, ArrowRight4, LockKeyhole, ShieldCheck, Sparkles } from './icons';
 import type { User } from '@supabase/supabase-js';
 import { supabase, supabaseConfigured } from '../lib/supabase';
 
@@ -125,7 +125,7 @@ export function AuthGate({ onAuthenticated, onPreview, onBack }: AuthGateProps) 
             <div className="setup-notice">
               <div className="setup-notice-icon"><ShieldCheck size={19} /></div>
               <div><strong>Supabase setup needed</strong><p>Add your project URL and publishable key to <code>.env.local</code>, then restart the app. Database setup steps are in the project README.</p></div>
-              <button className="button button-primary" type="button" onClick={onPreview}>Continue to preview <ArrowRight size={16} /></button>
+              <button className="button button-primary" type="button" onClick={onPreview}>Continue to preview <ArrowRight4 size={16} /></button>
             </div>
           ) : (
             <form className="auth-form" onSubmit={submit}>
@@ -138,7 +138,7 @@ export function AuthGate({ onAuthenticated, onPreview, onBack }: AuthGateProps) 
               {error && <p className="form-error" role="alert">{error}</p>}
               {message && <p className="form-success" role="status">{message}</p>}
               {canResendConfirmation && mode === 'signin' && <button className="text-button" type="button" onClick={() => { void resendConfirmation(); }} disabled={resending || emailCooldown > 0}>{resending ? 'Sending…' : emailCooldown > 0 ? `Wait ${emailCooldown}s before resending` : 'Resend confirmation email'}</button>}
-              <button className="button button-primary auth-submit" type="submit" disabled={loading || (mode === 'signup' && emailCooldown > 0)}>{loading ? 'Please wait…' : mode === 'signup' && emailCooldown > 0 ? `Wait ${emailCooldown}s before trying again` : mode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight size={16} /></button>
+              <button className="button button-primary auth-submit" type="submit" disabled={loading || (mode === 'signup' && emailCooldown > 0)}>{loading ? 'Please wait…' : mode === 'signup' && emailCooldown > 0 ? `Wait ${emailCooldown}s before trying again` : mode === 'signup' ? 'Create account' : 'Sign in'} <ArrowRight4 size={16} /></button>
               <p className="auth-mode-toggle">{mode === 'signup' ? 'Already have an account?' : 'New to Spendwise?'} <button type="button" onClick={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setError(''); setMessage(''); }}>{mode === 'signup' ? 'Sign in' : 'Create account'}</button></p>
               <p className="auth-privacy"><ShieldCheck size={14} /> Your data is protected by Supabase authentication and row-level security.</p>
             </form>
