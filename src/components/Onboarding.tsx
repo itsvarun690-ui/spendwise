@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
+  ArrowRight4,
   Banknote,
   Check,
   CreditCard,
@@ -115,7 +115,7 @@ export function Onboarding({ initialValues, initialStep = 0, onComplete, onSignI
                 <p className="onboarding-muted">Track cash, UPI and everything in between in one simple timeline</p>
               </div>
               <div className="welcome-actions">
-                <button className="button button-primary" onClick={() => setStep(1)} type="button">Get started <ArrowRight size={16} /></button>
+                <button className="button button-primary" onClick={() => setStep(1)} type="button">Get started <ArrowRight4 size={16} /></button>
                 <button className="text-button" onClick={onSignIn} type="button">Already have an account? <span>Sign in</span></button>
               </div>
               <div className="home-indicator" />
@@ -214,7 +214,7 @@ export function Onboarding({ initialValues, initialStep = 0, onComplete, onSignI
         {step > 0 && (
           <footer className="onboarding-footer">
             <button className="button button-primary" type="button" onClick={continueStep}>
-              {step === 5 ? 'Set my budget' : step === 6 ? 'Start tracking' : 'Continue'} <ArrowRight size={16} />
+              {step === 5 ? 'Set my budget' : step === 6 ? 'Start tracking' : 'Continue'} <ArrowRight4 size={16} />
             </button>
             {step === 1 || step === 2 ? <button className="text-button skip-button" type="button" onClick={() => setStep((current) => current + 1)}>Skip for now</button> : <span className="footer-note">You’re in control of your data</span>}
           </footer>
