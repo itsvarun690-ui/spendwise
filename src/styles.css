@@ -386,7 +386,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .input-with-icon > svg { position: absolute; top: 14px; left: 10px; color: var(--aqua); pointer-events: none; }
 .input-with-icon .text-input { padding-left: 33px; padding-right: 32px; }
 .input-with-icon > .expense-date-chevron { top: 15px; right: 10px; left: auto; color: #8d9898; }
-.input-with-icon input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 10px; margin-right: 10px; opacity: 0; cursor: pointer; }
+.input-with-icon input[type="date"] { appearance: none; -webkit-appearance: none; }
+.input-with-icon input[type="date"]::-webkit-calendar-picker-indicator { display: none; width: 0; margin: 0; opacity: 0; }
 .amount-preview { min-height: 44px; display: flex; align-items: center; color: #d5e98d; font-size: 12px; font-weight: 700; }
 .category-title { margin-top: 13px; }
 .category-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
