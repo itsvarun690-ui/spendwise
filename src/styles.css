@@ -286,13 +286,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .empty-visual div:nth-child(3) { left: 30px; top: 8px; transform: rotate(17deg); }
 
 /* Activity */
-.activity-heading { align-items: flex-end; }
-.activity-add-button, .settings-action { min-height: 34px; display: flex; align-items: center; gap: 6px; margin-top: 7px; border: 1px solid #35403f; border-radius: 9px; padding: 0 10px; color: #dce3df; background: #171d1e; cursor: pointer; font-size: 10px; font-weight: 600; }
-.activity-add-button svg { color: var(--aqua); }
-.activity-total-strip { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 8px; margin: 12px 0 10px; border: 1px solid #262d2e; border-radius: 12px; padding: 11px; background: #111516; }
-.activity-total-strip > div { display: grid; gap: 5px; }
-.activity-total-strip > div span { color: #778280; font-size: 7px; font-weight: 700; letter-spacing: .1em; }
-.activity-total-strip > div strong { color: #e7ece8; font-size: 12px; }
+.settings-action { min-height: 34px; display: flex; align-items: center; gap: 6px; margin-top: 7px; border: 1px solid #35403f; border-radius: 9px; padding: 0 10px; color: #dce3df; background: #171d1e; cursor: pointer; font-size: 10px; font-weight: 600; }
 .activity-tools { margin-top: 9px; }
 .search-field { min-height: 40px; display: flex; align-items: center; gap: 8px; border: 1px solid #2b3334; border-radius: 10px; padding: 0 10px; color: #7f8989; background: #121617; }
 .search-field input { width: 100%; min-width: 0; border: 0; outline: 0; color: #e6eae7; background: transparent; font-size: 10px; }
@@ -302,9 +296,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .filter-caption { display: flex; align-items: center; gap: 5px; margin-right: 2px; color: #697575; font-size: 7px; font-weight: 700; letter-spacing: .1em; }
 .filter-chip { min-height: 27px; border: 1px solid #2a3132; border-radius: 20px; padding: 0 10px; color: #8d9795; background: #141819; cursor: pointer; font-size: 8px; }
 .filter-chip.active { border-color: rgba(85,227,216,.45); color: #a5eee5; background: rgba(85,227,216,.08); }
-.activity-list-panel { padding-top: 11px; }
-.list-date-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #262c2e; padding: 0 0 10px; color: #c9d0cc; font-size: 10px; font-weight: 700; }
-.export-link { display: flex; align-items: center; gap: 5px; border: 0; color: var(--aqua); background: transparent; cursor: pointer; font-size: 8px; font-weight: 700; }
+.activity-list-section { margin-top: 2px; }
+.list-date-heading { display: flex; align-items: center; margin: 0 3px 12px; color: #c9d0cc; font-family: "SF Pro Display", "SF Pro", -apple-system, BlinkMacSystemFont, sans-serif; font-size: 18px; font-weight: 500; line-height: 1.2; }
+.activity-day-list { display: grid; gap: 15px; }
+.activity-day-group { display: grid; gap: 3px; }
+.activity-day-heading { flex-wrap: wrap; margin-top: 0; }
 
 /* Budget and reports */
 .budget-feature { margin-top: 2px; padding: 17px; background: radial-gradient(ellipse at 90% 5%, rgba(85,227,216,.1), transparent 43%), #111617; }
@@ -444,7 +440,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .application-stage { grid-template-columns: 235px minmax(0, 1fr); }
   .app-main-content { max-width: 1120px; }
   .app-main-content > .hero-spend-card, .app-main-content > .summary-grid { max-width: 760px; }
-  .trend-panel, .category-panel, .recent-panel, .budget-feature, .budget-pace-panel, .insight-trend-panel, .insight-hero, .weekly-panel, .report-download, .budget-stat-grid, .insight-two-up, .activity-total-strip, .activity-tools, .activity-filter-row, .activity-list-panel { max-width: 760px; }
+  .trend-panel, .category-panel, .recent-panel, .budget-feature, .budget-pace-panel, .insight-trend-panel, .insight-hero, .weekly-panel, .report-download, .budget-stat-grid, .insight-two-up, .activity-tools, .activity-filter-row, .activity-list-section { max-width: 760px; }
 }
 
 @media (max-width: 370px) {
@@ -454,8 +450,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .summary-card { padding-inline: 9px; }
   .summary-card-label { font-size: 8px; }
   .hero-spend-amount { font-size: 31px; }
-  .activity-total-strip { grid-template-columns: 1fr 1fr; }
-  .activity-total-strip .comparison-pill { grid-column: 1 / -1; width: fit-content; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -487,7 +481,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
   .hero-overline { color: #c6c5bd; font-size: 11px; font-weight: 500; letter-spacing: .025em; }
   .hero-range { color: #95958f; }
   .hero-spend-amount { margin-top: 20px; font-family: "SF Pro Display", Inter, sans-serif; font-size: 36px; font-weight: 600; letter-spacing: -.035em; }
-  .summary-card, .panel, .activity-total-strip, .budget-stat { border-color: #242526; border-radius: 15px; background: #1b1c1d; box-shadow: none; }
+  .summary-card, .panel, .budget-stat { border-color: #242526; border-radius: 15px; background: #1b1c1d; box-shadow: none; }
   .summary-grid { gap: 8px; margin: 10px 0; }
   .summary-card { padding: 12px 10px; }
   .panel { padding: 14px 13px; }
@@ -547,6 +541,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .home-rail > strong { color: #eee; font-family: "SF Pro Display", Inter, sans-serif; font-size: 14px; font-weight: 550; font-variant-numeric: tabular-nums; }
 .home-today-heading { display: flex; align-items: center; gap: 6px; margin: 1px 4px -10px; color: #ddd; font-size: 10px; }
 .home-today-heading strong { color: #efefec; font-size: 9px; letter-spacing: .08em; }
+.home-today-heading.activity-day-heading { flex-wrap: nowrap; margin: 1px 4px 4px; }
 .home-today-empty { border-radius: 13px; padding: 18px 14px; color: #a0a09d; background: #1b1c1e; text-align: center; font-size: 11px; }
 .home-yesterday-section { display: grid; gap: 7px; }
 .home-yesterday-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px; }
