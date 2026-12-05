@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, X } from './icons';
+import { ArrowRight4, X } from './icons';
 import { monthLabel } from '../lib/format';
 
 interface BudgetModalProps {
@@ -41,7 +41,7 @@ export function BudgetModal({ month, initialAmount, readOnly, onClose, onSave }:
           <div className="expense-amount-wrap"><span>₹</span><input id="monthly-budget" className="expense-amount-input" type="number" inputMode="decimal" min="0" step="1" placeholder="0" autoFocus value={amount} onChange={(event) => setAmount(event.target.value)} /></div>
           <p className="small-note">Budgets are saved separately for each month. Updating this amount won’t change past months.</p>
           {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="button button-primary save-expense" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save monthly budget'} <ArrowRight size={16} /></button>
+          <button className="button button-primary save-expense" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save monthly budget'} <ArrowRight4 size={16} /></button>
         </form>
       </section>
     </div>
