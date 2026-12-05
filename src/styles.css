@@ -548,6 +548,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .home-today-heading { display: flex; align-items: center; gap: 6px; margin: 1px 4px -10px; color: #ddd; font-size: 10px; }
 .home-today-heading strong { color: #efefec; font-size: 9px; letter-spacing: .08em; }
 .home-today-empty { border-radius: 13px; padding: 18px 14px; color: #a0a09d; background: #1b1c1e; text-align: center; font-size: 11px; }
+.home-yesterday-section { display: grid; gap: 7px; }
+.home-yesterday-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px; }
+.home-yesterday-heading strong { color: #efefec; font-size: 9px; letter-spacing: .08em; }
+.home-yesterday-heading span { color: #8e8e8a; font-size: 9px; }
 .home-today-list { overflow: hidden; border: 1px solid #1b1c1e; border-radius: 14px; background: #1b1c1e; }
 .home-today-row { width: 100%; min-height: 66px; display: grid; grid-template-columns: 42px minmax(0,1fr) auto; align-items: center; gap: 10px; border: 0; border-bottom: 1px solid rgba(255,255,255,.025); padding: 10px 12px; color: inherit; text-align: left; background: transparent; cursor: pointer; }
 .home-today-row:last-child { border-bottom: 0; }
