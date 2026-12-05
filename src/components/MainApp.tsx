@@ -328,9 +328,10 @@ export function MainApp(props: MainAppProps) {
         </main>
 
         <nav className="mobile-bottom-nav" aria-label="Main navigation">
-          {navItems.slice(0, 2).map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`bottom-nav-item ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}><Icon size={18} strokeWidth={tab === id ? 2.3 : 1.7} /><span>{label}</span></button>)}
+          <div className="bottom-nav-capsule">
+            {navItems.map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`bottom-nav-item ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}><Icon size={18} strokeWidth={tab === id ? 2.3 : 1.7} /><span>{label}</span></button>)}
+          </div>
           <button type="button" className="bottom-add-button" aria-label="Add expense" onClick={openNewExpense}><Plus size={23} /></button>
-          {navItems.slice(2).map(({ id, label, icon: Icon }) => <button key={id} type="button" className={`bottom-nav-item ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}><Icon size={18} strokeWidth={tab === id ? 2.3 : 1.7} /><span>{label}</span></button>)}
         </nav>
       </div>
 
