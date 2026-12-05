@@ -89,16 +89,6 @@ function downloadCsv(expenses: Expense[], categories: Category[], month: Date, s
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function TransactionRow({ expense, category, onOpen }: { expense: Expense; category?: Category; onOpen: (expense: Expense) => void }) {
-  const Icon = category ? iconByCategory[category.icon] ?? Tag : Tag;
-  return <button type="button" className="transaction-row" onClick={() => onOpen(expense)}>
-    <span className="transaction-icon" style={{ '--category-color': category?.color ?? '#a7b0b1' } as CSSProperties}><Icon size={17} /></span>
-    <span className="transaction-main"><strong>{expense.description?.trim() || category?.name || 'Expense'}</strong><small>{category?.name ?? 'Uncategorized'} <span>·</span> {expense.payment_method}</small></span>
-    <span className="transaction-tail"><strong>{formatCurrency(Number(expense.amount))}</strong><small>{formatDateShort(expense.spent_on)}</small></span>
-    <ChevronRight className="transaction-chevron" size={15} />
-  </button>;
-}
-
 function HomeExpenseRows({ expenses, categories, onOpen }: { expenses: Expense[]; categories: Category[]; onOpen: (expense: Expense) => void }) {
   return <div className="home-today-list">{expenses.map((expense) => {
     const category = categories.find((item) => item.id === expense.category_id);
@@ -145,6 +135,25 @@ export function MainApp(props: MainAppProps) {
     const matchesSearch = !query || `${expense.description} ${category} ${expense.payment_method}`.toLowerCase().includes(query);
     return (periodFilter === 'all' || isInMonth) && matchesSearch;
   }), [history, currentMonthKey, periodFilter, search, categories]);
+  const activityDays = useMemo(() => {
+    const groups = new Map<string, Expense[]>();
+    filteredHistory.forEach((expense) => {
+      const day = expense.spent_on.slice(0, 10);
+      const items = groups.get(day) ?? [];
+      items.push(expense);
+      groups.set(day, items);
+    });
+    const today = new Date();
+    const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+    const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+    return [...groups.entries()].map(([day, items]) => ({
+      day,
+      items,
+      total: items.reduce((sum, expense) => sum + Number(expense.amount), 0),
+      label: day === todayKey ? 'Today' : day === yesterdayKey ? 'Yesterday' : formatDateShort(day),
+    }));
+  }, [filteredHistory]);
   const weeks = weeklyTotals(expenses);
   const comparison = previousMonthDelta(totals.total, previousTotal);
   const displayName = profile?.display_name || 'Varun';
@@ -209,7 +218,7 @@ export function MainApp(props: MainAppProps) {
           <div className="topbar-context"><span className="live-dot" /> Your money, in view</div>
           <div className="topbar-actions">
             <button className="icon-button topbar-help" aria-label="Help and information" type="button" onClick={() => setAccountMenu((open) => !open)}><CircleHelp size={18} /></button>
-            <button className="profile-button" type="button" aria-label="Account menu" onClick={() => setAccountMenu((open) => !open)}><span className="profile-avatar">{initials(displayName)}</span><ChevronDown size={13} /></button>
+            <button className="profile-button" type="button" aria-label="Account menu" onClick={() => setAccountMenu((open) => !open)}><span className="profile-avatar">{initials(displayName)}</span></button>
           </div>
           {accountMenu && <div className="account-menu top-account-menu"><div className="account-person"><span className="profile-avatar">{initials(displayName)}</span><div><strong>{displayName}</strong><small>{previewMode ? 'Read-only preview' : 'Personal account'}</small></div></div><p>{previewMode ? 'Connect Supabase to securely save your expenses and budgets.' : 'Your records are protected by your private account.'}</p>
             {!previewMode && <div className="account-backup-actions"><button className="account-backup-button" type="button" onClick={() => { void handleDownloadBackup(); }} disabled={backupBusy}><Download size={14} />{backupBusy ? 'Working…' : 'Download backup'}</button><button className="account-backup-button" type="button" onClick={() => backupInputRef.current?.click()} disabled={backupBusy}><Upload size={14} />Restore from file</button>{backupError && <p className="account-backup-error" role="alert">{backupError}</p>}{backupMessage && <p className="account-backup-message" role="status">{backupMessage}</p>}</div>}
@@ -279,13 +288,15 @@ export function MainApp(props: MainAppProps) {
           </section>}
 
           {tab === 'activity' && <>
-            <div className="page-heading-row activity-heading"><div><p className="eyebrow">EVERY LITTLE THING ADDS UP</p><h1>Activity<span className="heading-wave">.</span></h1><p className="page-subtitle">Your spending, all in one place.</p></div><button className="activity-add-button" onClick={openNewExpense} type="button"><Plus size={16} /><span>Add</span></button></div>
+            <div className="page-heading-row"><div><p className="eyebrow">EVERY LITTLE THING ADDS UP</p><h1>Activity<span className="heading-wave">.</span></h1><p className="page-subtitle">Your spending, all in one place.</p></div></div>
             <div className="month-switcher"><button className="icon-button month-arrow" onClick={() => moveMonth(-1)} type="button" aria-label="Previous month"><ChevronLeft size={17} /></button><button className="month-label-button" type="button" onClick={() => setTab('budget')}><CalendarDays size={15} />{monthLabel(selectedMonth)}<ChevronDown size={13} /></button><button className="icon-button month-arrow" onClick={() => moveMonth(1)} type="button" aria-label="Next month"><ChevronRight size={17} /></button><span className="month-quiet">{periodFilter === 'month' ? `${expenses.length} ENTRIES` : `${history.length} RECENT`}</span></div>
-            <div className="activity-total-strip"><div><span>MONTH TOTAL</span><strong>{formatCurrency(totals.total)}</strong></div><div><span>TRANSACTIONS</span><strong>{expenses.length}</strong></div><ComparisonPill current={totals.total} previous={previousTotal} /></div>
             <div className="activity-tools"><div className="search-field"><Search size={16} /><input aria-label="Search expenses" placeholder="Search transactions" value={search} onChange={(event) => setSearch(event.target.value)} /><button className="filter-button" type="button" aria-label="Toggle month filter" onClick={() => setPeriodFilter((value) => value === 'month' ? 'all' : 'month')}><Filter size={15} /></button></div></div>
             <div className="activity-filter-row"><span className="filter-caption"><SlidersHorizontal size={13} /> SHOWING</span><button type="button" className={`filter-chip ${periodFilter === 'month' ? 'active' : ''}`} onClick={() => setPeriodFilter('month')}>This month</button><button type="button" className={`filter-chip ${periodFilter === 'all' ? 'active' : ''}`} onClick={() => setPeriodFilter('all')}>Recent history</button></div>
-            <section className="panel activity-list-panel"><div className="list-date-heading"><span>{periodFilter === 'month' ? monthLabel(selectedMonth) : 'Recent transactions'}</span><button type="button" className="export-link" onClick={() => downloadCsv(filteredHistory, categories, selectedMonth, periodFilter === 'all' ? 'recent' : 'month')}><Download size={14} /> Export CSV</button></div>
-              {filteredHistory.length ? <div className="transaction-list">{filteredHistory.map((expense) => <TransactionRow key={expense.id} expense={expense} category={categories.find((item) => item.id === expense.category_id)} onOpen={openExpense} />)}</div> : <EmptyTransactions onAdd={openNewExpense} previewMode={previewMode} />}
+            <section className="activity-list-section" aria-label="Activity grouped by day"><div className="list-date-heading"><span>{periodFilter === 'month' ? monthLabel(selectedMonth) : 'Recent activity'}</span></div>
+              {activityDays.length ? <div className="activity-day-list">{activityDays.map(({ day, items, total, label }) => <section className="activity-day-group" key={day}>
+                <div className="home-today-heading activity-day-heading"><strong>{label.toUpperCase()}</strong><span>·</span><span>{formatCurrency(total)} spent</span><span>·</span><span>{items.length} expense{items.length === 1 ? '' : 's'}</span></div>
+                <HomeExpenseRows expenses={items} categories={categories} onOpen={openExpense} />
+              </section>)}</div> : <EmptyTransactions onAdd={openNewExpense} previewMode={previewMode} />}
             </section>
           </>}
 
