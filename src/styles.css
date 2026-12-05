@@ -384,8 +384,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .form-row .field-label { margin-top: 13px; }
 .input-with-icon { position: relative; }
 .input-with-icon > svg { position: absolute; top: 14px; left: 10px; color: var(--aqua); pointer-events: none; }
-.input-with-icon .text-input { padding-left: 33px; }
-.input-with-icon input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 10px; margin-right: 10px; cursor: pointer; }
+.input-with-icon .text-input { padding-left: 33px; padding-right: 32px; }
+.input-with-icon > .expense-date-chevron { top: 15px; right: 10px; left: auto; color: #8d9898; }
+.input-with-icon input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 10px; margin-right: 10px; opacity: 0; cursor: pointer; }
 .amount-preview { min-height: 44px; display: flex; align-items: center; color: #d5e98d; font-size: 12px; font-weight: 700; }
 .category-title { margin-top: 13px; }
 .category-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
@@ -588,12 +589,12 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
     right: auto;
     bottom: max(12px, calc(env(safe-area-inset-bottom) + 10px));
     left: 50%;
-    width: min(460px, calc(100vw - 24px));
+    width: min(390px, calc(100vw - 24px));
     height: auto;
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 0;
+    padding: 0 0 6px;
     border: 0;
     background: transparent;
     transform: translateX(-50%);
