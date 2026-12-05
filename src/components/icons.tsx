@@ -75,6 +75,12 @@ export const ArrowDownRight = sized(SaxTrendDownLinear);
 export const ArrowUpRight = sized(SaxTrendUpLinear);
 export const ArrowLeft = sized(SaxArrowLeftLinear);
 export const ArrowRight = sized(SaxArrowRightLinear);
+export function ArrowRight4({ size = 24, width, height, style, ...props }: IconProps) {
+  return <svg width={width ?? size} height={height ?? size} viewBox="0 0 24 24" fill="none" style={style} {...props}><path d="M8.90991 19.9201L15.4299 13.4001C16.1999 12.6301 16.1999 11.3701 15.4299 10.6001L8.90991 4.08008" stroke="currentColor" strokeWidth="1.5" strokeMiterlimit="10" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+export function ArrowDown4({ size = 24, width, height, style, ...props }: IconProps) {
+  return <ArrowRight4 width={width ?? size} height={height ?? size} style={{ ...style, transform: [style?.transform, 'rotate(90deg)'].filter(Boolean).join(' ') }} {...props} />;
+}
 export const Banknote = sized(SaxMoneyLinear);
 export const CalendarDays = sized(SaxCalendarLinear);
 export const Car = sized(SaxCarLinear);
