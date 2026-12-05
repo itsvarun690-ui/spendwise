@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ChangeEvent, type CSSProperties } from 'react';
 import {
-  ArrowLeft, ArrowRight, CalendarDays, Car, ChartSquare, ChevronDown,
+  ArrowLeft, ArrowRight, CalendarDays, ChartSquare, ChevronDown,
   ChevronLeft, ChevronRight, CircleHelp, ClipboardList, Coffee, Download,
   FileText, Filter, Game, Heart, Home, LogOut, Plus, Receipt, Search,
   Settings, ShoppingBag, SlidersHorizontal, Sparkles, Tag,
@@ -43,7 +43,7 @@ const navItems = [
 
 const iconByCategory: Record<string, typeof Tag> = {
   food: Coffee,
-  transport: Car,
+  transport: ArrowRight,
   shopping: ShoppingBag,
   bills: Receipt,
   health: Heart,
@@ -97,6 +97,20 @@ function TransactionRow({ expense, category, onOpen }: { expense: Expense; categ
     <span className="transaction-tail"><strong>{formatCurrency(Number(expense.amount))}</strong><small>{formatDateShort(expense.spent_on)}</small></span>
     <ChevronRight className="transaction-chevron" size={15} />
   </button>;
+}
+
+function HomeExpenseRows({ expenses, categories, onOpen }: { expenses: Expense[]; categories: Category[]; onOpen: (expense: Expense) => void }) {
+  return <div className="home-today-list">{expenses.map((expense) => {
+    const category = categories.find((item) => item.id === expense.category_id);
+    const Icon = category ? iconByCategory[category.icon] ?? Tag : Tag;
+    const method = expense.payment_method || 'Other';
+    const methodClass = method.toLowerCase().includes('upi') ? 'upi' : method.toLowerCase().includes('cash') ? 'cash' : 'card';
+    return <button type="button" className="home-today-row" key={expense.id} onClick={() => onOpen(expense)}>
+      <span className="home-today-icon" style={{ '--category-color': category?.color ?? '#d8d9d5' } as CSSProperties}><Icon size={20} strokeWidth={1.8} /></span>
+      <span className="home-today-copy"><strong>{expense.description?.trim() || category?.name || 'Expense'}</strong><small>{expense.spent_on.includes('T') ? new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit' }).format(new Date(expense.spent_on)) : category?.name ?? 'Uncategorized'}<i>·</i>{expense.spent_on.includes('T') ? category?.name ?? 'Uncategorized' : method}<em className={methodClass}>{method}</em></small></span>
+      <strong className="home-today-amount">−{formatCurrency(Number(expense.amount))}</strong>
+    </button>;
+  })}</div>;
 }
 
 function EmptyTransactions({ onAdd, previewMode }: { onAdd: () => void; previewMode: boolean }) {
@@ -246,23 +260,19 @@ export function MainApp(props: MainAppProps) {
             {(() => {
               const today = new Date();
               const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+              const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
+              const yesterdayKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
               const todayExpenses = history.filter((expense) => expense.spent_on.slice(0, 10) === todayKey).sort((a, b) => b.spent_on.localeCompare(a.spent_on));
-              const todayItems = todayExpenses.slice(0, 5);
+              const yesterdayItems = history.filter((expense) => expense.spent_on.slice(0, 10) === yesterdayKey).sort((a, b) => b.spent_on.localeCompare(a.spent_on)).slice(0, 3);
               const todayTotal = todayExpenses.reduce((sum, expense) => sum + Number(expense.amount), 0);
               const monthItemCount = history.filter((expense) => expense.spent_on.slice(0, 7) === currentMonthKey).length;
               return <>
                 <div className="home-today-heading"><strong>TODAY</strong><span>·</span><span>{formatCurrency(todayTotal)} spent</span></div>
-                {todayItems.length ? <div className="home-today-list">{todayItems.map((expense) => {
-                  const category = categories.find((item) => item.id === expense.category_id);
-                  const Icon = category ? iconByCategory[category.icon] ?? Tag : Tag;
-                  const method = expense.payment_method || 'Other';
-                  const methodClass = method.toLowerCase().includes('upi') ? 'upi' : method.toLowerCase().includes('cash') ? 'cash' : 'card';
-                  return <button type="button" className="home-today-row" key={expense.id} onClick={() => openExpense(expense)}>
-                    <span className="home-today-icon" style={{ '--category-color': category?.color ?? '#d8d9d5' } as CSSProperties}><Icon size={20} strokeWidth={1.8} /></span>
-                    <span className="home-today-copy"><strong>{expense.description?.trim() || category?.name || 'Expense'}</strong><small>{expense.spent_on.includes('T') ? new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit' }).format(new Date(expense.spent_on)) : category?.name ?? 'Uncategorized'}<i>·</i>{expense.spent_on.includes('T') ? category?.name ?? 'Uncategorized' : method}<em className={methodClass}>{method}</em></small></span>
-                    <strong className="home-today-amount">−{formatCurrency(Number(expense.amount))}</strong>
-                  </button>;
-                })}</div> : <div className="home-today-empty">No expenses recorded today yet.</div>}
+                {todayExpenses.length ? <HomeExpenseRows expenses={todayExpenses} categories={categories} onOpen={openExpense} /> : <div className="home-today-empty">No expenses recorded today yet.</div>}
+                {todayExpenses.length <= 5 && yesterdayItems.length > 0 && <section className="home-yesterday-section" aria-label="Yesterday's expenses">
+                  <div className="home-yesterday-heading"><strong>YESTERDAY</strong><span>Last {yesterdayItems.length} expense{yesterdayItems.length === 1 ? '' : 's'}</span></div>
+                  <HomeExpenseRows expenses={yesterdayItems} categories={categories} onOpen={openExpense} />
+                </section>}
                 <button type="button" className="home-view-activity" onClick={() => setTab('activity')}><span>View all {monthLabel(selectedMonth, { month: 'long' })} activity</span><span>{monthItemCount} items</span><ArrowRight size={17} /></button>
               </>;
             })()}
